@@ -1,0 +1,16 @@
+case: volee
+publish_at: "2026-11-29 08:30"
+images: [01.jpg]
+# Board pe693c4bd VOLEE (08:30). IG/LinkedIn via Chrome.
+instagram:
+  enabled: false
+linkedin:
+  enabled: false
+telegram:
+  enabled: false
+threads:
+  publish_at: "2026-11-29 08:30"
+  text: |
+    VOLÉE. Tennis wear with a quiet-luxury feel. Result: 8 campaign frames. Comment BRIEF for the breakdown. → mela.team
+threads_vasyl:
+  publish_at: "2026-11-29 08:32"
