@@ -1,0 +1,18 @@
+case: gym
+publish_at: "2026-11-29 12:30"
+images: [01.jpg]
+# Board ba04 AS IS / COULD BE Gym (12:30). IG/LinkedIn via Chrome.
+instagram:
+  enabled: false
+linkedin:
+  enabled: false
+telegram:
+  enabled: false
+threads:
+  publish_at: "2026-11-29 12:30"
+  text: |
+    AS IS / COULD BE. A damp basement gym, and the boutique studio members would pay more for.
+
+    Comment BRIEF and we'll show how your site could look. mela.team
+threads_vasyl:
+  publish_at: "2026-11-29 12:32"
