@@ -1,0 +1,16 @@
+case: city
+publish_at: "2026-11-30 12:30"
+images: [01.jpg]
+# Board nb12 A CITY THE SIZE OF A TABLE (12:30). Threads @isaiev_ai only (rule 30.11).
+instagram:
+  enabled: false
+linkedin:
+  enabled: false
+telegram:
+  enabled: false
+threads:
+  publish_at: "2026-11-30 12:30"
+  text: |
+    A city the size of a table. Let kids play with the city before they build it.
+
+    Pilot from â‚¬800: 20 product images + one 15-second film. Comment or DM FILM. mela.team
