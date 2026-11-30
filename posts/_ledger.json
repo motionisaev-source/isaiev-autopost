@@ -542,6 +542,26 @@
       "id": "18106270577345268",
       "url": "https://www.threads.com/@isaiev_vasyl/post/DgUu3yJEUu8",
       "source": "autopost"
+    },
+    {
+      "slug": "2026-11-30_city",
+      "network": "threads",
+      "hook": "a city the size of a table. let kids play with the city before they build it. pi",
+      "case": "city",
+      "at": "2026-11-30T11:31:36+00:00",
+      "id": "18172394812415349",
+      "url": "https://www.threads.com/@isaiev_ai/post/DgXTaCtnBSD",
+      "source": "autopost"
+    },
+    {
+      "slug": "2026-11-30_city",
+      "network": "threads_vasyl",
+      "hook": "a city the size of a table. let kids play with the city before they build it. pi",
+      "case": "city",
+      "at": "2026-11-30T11:31:49+00:00",
+      "id": "18118552490582193",
+      "url": "https://www.threads.com/@isaiev_vasyl/post/DgXTbgqHP2E",
+      "source": "autopost"
     }
   ]
 }
