@@ -1,0 +1,16 @@
+case: strada
+publish_at: "2026-12-01 10:05"
+images: [01.jpg]
+# Board 1.12 10:05. Threads @isaiev_ai only (rule 30.11).
+instagram:
+  enabled: false
+linkedin:
+  enabled: false
+telegram:
+  enabled: false
+threads:
+  publish_at: "2026-12-01 10:05"
+  text: |
+    STRADA. The feeling of the first climb: carbon, wind and an empty mountain road. A 15-second product film for a fictional bike brand.
+
+    Pilot from €800: 20 product images + one 15-second film. Comment or DM FILM. mela.team

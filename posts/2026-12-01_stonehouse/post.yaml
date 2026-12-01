@@ -1,0 +1,16 @@
+case: stonehouse
+publish_at: "2026-12-01 12:30"
+images: [01.jpg]
+# Board 1.12 12:30. Threads @isaiev_ai only (rule 30.11).
+instagram:
+  enabled: false
+linkedin:
+  enabled: false
+telegram:
+  enabled: false
+threads:
+  publish_at: "2026-12-01 12:30"
+  text: |
+    AS IS / COULD BE. A derelict stone house in the Dolomites, and the home it could become.
+
+    Pilot from €800: 20 product images + one 15-second film. Comment or DM FILM. mela.team

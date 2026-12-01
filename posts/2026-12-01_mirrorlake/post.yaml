@@ -1,0 +1,16 @@
+case: mirrorlake
+publish_at: "2026-12-01 19:00"
+images: [01.jpg]
+# Board 1.12 19:00. Threads @isaiev_ai only (rule 30.11).
+instagram:
+  enabled: false
+linkedin:
+  enabled: false
+telegram:
+  enabled: false
+threads:
+  publish_at: "2026-12-01 19:00"
+  text: |
+    Your perfume deserves a lake that doesn't exist. One concept frame by MELA Team.
+
+    Pilot from €800: 20 product images + one 15-second film. Comment or DM FILM. mela.team
