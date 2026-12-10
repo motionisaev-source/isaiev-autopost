@@ -14,10 +14,13 @@ DEFAULT_TZ = os.environ.get("AUTOPOST_TZ", "Europe/Rome")
 NETWORKS = ("instagram", "facebook", "threads", "threads_vasyl", "linkedin", "telegram")
 # Extra accounts reuse the main block's content when their own block leaves it out.
 FALLBACK = {"threads_vasyl": "threads"}
-# Every Threads post scheduled from this moment on is mirrored to @isaiev_vasyl automatically
-# (owner asked 22.11). Older posts are mirrored only with an explicit `threads_vasyl:` block.
-# A post can opt out with `threads_vasyl: {enabled: false}`.
-AUTO_MIRROR = {"threads_vasyl": ("threads", os.environ.get("AUTOPOST_VASYL_FROM", "2026-11-22 13:00"))}
+# Auto-mirroring MELA Threads posts to @isaiev_vasyl is OFF (owner approved the social audit 10.12:
+# @isaiev_vasyl gets no MELA copies). A post reaches @isaiev_vasyl only with its own explicit
+# `threads_vasyl:` block. Set AUTOPOST_VASYL_MIRROR=1 to bring the old mirroring back.
+AUTO_MIRROR = (
+    {"threads_vasyl": ("threads", os.environ.get("AUTOPOST_VASYL_FROM", "2026-11-22 13:00"))}
+    if os.environ.get("AUTOPOST_VASYL_MIRROR") == "1" else {}
+)
 # Minimum gap between two publications on the same extra account, and at most one per run,
 # so a backlog goes out one post per hour instead of all at once.
 MIN_GAP_MINUTES = {"threads_vasyl": int(os.environ.get("AUTOPOST_VASYL_GAP_MIN", "55"))}

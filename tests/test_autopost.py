@@ -138,7 +138,14 @@ def _yaml(d, text):
     (d / "post.yaml").write_text(text, encoding="utf-8")
 
 
-def test_vasyl_auto_mirror_for_new_posts_only(tmp_path):
+def test_vasyl_no_auto_mirror_by_default(tmp_path):
+    _yaml(tmp_path / "new", 'threads:\n  publish_at: "2026-12-11 12:30"\n  text: "MELA post"\n')
+    assert "threads_vasyl" not in load_posts(tmp_path)[0].networks()
+
+
+def test_vasyl_auto_mirror_for_new_posts_only(tmp_path, monkeypatch):
+    from autopost import core
+    monkeypatch.setattr(core, "AUTO_MIRROR", {"threads_vasyl": ("threads", "2026-11-22 13:00")})
     _yaml(tmp_path / "old", 'threads:\n  publish_at: "2026-11-21 08:30"\n  text: "Old post"\n')
     _yaml(tmp_path / "new", 'threads:\n  publish_at: "2026-11-23 08:30"\n  text: "New post"\n')
     _yaml(tmp_path / "off", 'threads:\n  publish_at: "2026-11-23 08:30"\n  text: "No mirror"\nthreads_vasyl:\n  enabled: false\n')

@@ -20,3 +20,6 @@ threads:
     Idea and look, building the world, camera and motion. About 360 frames, each one crafted.
 
     Send us the product, the length and where it runs. We reply with a fixed quote within 24 hours.
+
+threads_vasyl:
+  enabled: false   # owner 10.12 audit: no MELA copies on @isaiev_vasyl

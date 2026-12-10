@@ -17,3 +17,6 @@ threads:
     9:16 or 16:9? Both.
 
     Wide for the story, vertical for the thumb. One idea, designed once, delivered in every format.
+
+threads_vasyl:
+  enabled: false   # owner 10.12 audit: no MELA copies on @isaiev_vasyl
