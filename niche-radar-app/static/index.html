@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Niche Radar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f2f4ec,#121512);--card:light-dark(#fff,#1a1e1a);--soft:light-dark(#e9ece1,#232823);
+  --line:light-dark(#d3d8c7,#343b32);--ink:light-dark(#161a14,#edf1e7);--mute:light-dark(#5a6355,#9ca596);
+  --lime:#c8ff3a;--on-lime:#1a2400;--lime-ink:light-dark(#4a6600,#c8ff3a);--lime-soft:light-dark(#eef9cf,#263010);
+  --bad:light-dark(#c5341f,#ff6b57);--ok:light-dark(#2c8748,#5fcf80);--warn:light-dark(#a87400,#f0c040);
+  --d:"Unbounded","Inter Tight",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0}ul{padding:0;list-style:none}
+a{color:var(--lime-ink)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--lime-ink);outline-offset:2px}
+header{display:flex;align-items:center;gap:12px;max-width:1120px;margin:0 auto;padding:14px 16px}
+header a.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);font:700 15px var(--d);white-space:nowrap}
+header i{width:28px;height:28px;border-radius:8px;background:var(--lime);display:grid;place-items:center;color:var(--on-lime)}
+header select{margin-left:auto;width:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px}
+main{max-width:1120px;margin:0 auto;padding:8px 16px 64px}
+.hero{display:grid;gap:24px;align-items:start}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:40px}}
+h1{font:700 clamp(28px,5vw,44px)/1.08 var(--d);letter-spacing:-.02em}
+.lead{color:var(--mute);font-size:17px;margin-top:14px;max-width:52ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.steps{display:grid;gap:10px;margin-top:22px}
+.steps li{display:grid;grid-template-columns:30px 1fr;gap:10px}
+.steps b{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--soft);font-size:13px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.plans div{border:1px solid var(--line);border-radius:14px;padding:14px}
+.plans div+div{background:var(--lime);color:var(--on-lime);border-color:var(--lime)}
+.plans b{display:block;font:700 20px var(--d)}.plans span{font-size:14px}
+form{display:grid;gap:12px}
+label{display:grid;gap:5px;font-size:14px;font-weight:600}
+label small{font-weight:400;color:var(--mute)}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px;min-height:46px}
+textarea{resize:vertical;min-height:84px}
+.btn{border:0;border-radius:12px;background:var(--lime);color:var(--on-lime);font-weight:700;padding:13px 18px;min-height:48px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.msg{color:var(--bad);font-size:14px;font-weight:600}
+.fine{color:var(--mute);font-size:13px}
+.sec{margin-top:26px}.sec>h2{font:700 18px var(--d);margin-bottom:12px}
+.sum{font-size:18px;line-height:1.45;border-left:4px solid var(--lime)}
+.grid{display:grid;gap:12px}
+@media(min-width:760px){.grid.two{grid-template-columns:1fr 1fr}}
+.comp h3{font-size:17px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.comp h3 a{font-size:13px;font-weight:600}
+.comp p{color:var(--mute);font-size:15px;margin-top:4px}
+.threat{display:flex;gap:3px;margin:10px 0 2px;align-items:center;font-size:12px;font-weight:700;color:var(--mute)}
+.threat i{width:22px;height:6px;border-radius:2px;background:var(--soft)}.threat i.on{background:var(--bad)}
+.pm{margin-top:10px;display:grid;gap:5px;font-size:15px}
+.pm li{padding-left:20px;position:relative}
+.pm li::before{position:absolute;left:0;font-weight:700}
+.pm.plus li::before{content:"+";color:var(--ok)}.pm.minus li::before{content:"−";color:var(--bad)}.pm.dot li::before{content:"•";color:var(--lime-ink)}
+.k{font-size:12px;font-weight:700;color:var(--mute);margin-top:12px}
+.rec{display:grid;gap:6px}
+.rec h3{font-size:17px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--soft)}
+.tag.high{background:var(--lime);color:var(--on-lime)}
+.rec .step{background:var(--lime-soft);border-radius:10px;padding:8px 10px;font-size:15px}
+.pay{background:var(--ink);color:var(--bg);border:0;display:grid;gap:12px}
+.pay h2{font:700 20px var(--d)}.pay .fine{color:inherit;opacity:.7}
+.pay ul{display:grid;gap:4px;font-size:15px}
+.prog{display:grid;gap:12px}
+.bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;width:35%;background:var(--lime-ink);border-radius:3px;animation:run 1.6s ease-in-out infinite}
+@keyframes run{0%{margin-left:-35%}100%{margin-left:100%}}
+@media(prefers-reduced-motion:reduce){.bar i{animation:none;width:100%;opacity:.4}}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.src{font-size:14px;display:grid;gap:4px;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media print{header select,.noprint{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="9" cy="9" r="7"/><circle cx="9" cy="9" r="3.2"/><path d="M9 9 14 4"/></svg></i>Niche Radar</a>
+  <select id="ui" aria-label="Language"><option value="uk">Українська</option><option value="en">English</option></select>
+</header>
+<main id="main"></main>
+<script>
+{
+const T={
+uk:{h1:"Дізнайтеся, чим конкуренти кращі за вас, і що з цим робити",
+ lead:"Опишіть свій бізнес. Агент знайде реальних конкурентів у вашій ніші, розбере їхні переваги та слабкі місця й дасть конкретні кроки для вас.",
+ s1:"Заповніть коротку форму: ніша, місто або країна, сайт.",s2:"За кілька хвилин отримаєте безкоштовний огляд: 3 конкуренти й перша рекомендація.",s3:"Сподобалось? Відкрийте повний звіт: до 8 конкурентів, прогалини ринку, до 10 рекомендацій із першим кроком.",
+ free:"Безкоштовно",freeD:"3 конкуренти, 1 рекомендація",full:"Повний звіт",fullD:"до 8 конкурентів, до 10 рекомендацій, джерела",
+ name:"Назва бізнесу",niche:"Ніша: що ви продаєте",nicheP:"напр. кав'ярня зі свіжою випічкою",location:"Де продаєте",locationP:"місто, країна або «онлайн, Європа»",
+ website:"Сайт або сторінка в соцмережі",about:"Про бізнес",aboutS:"ціни, клієнти, чим пишаєтесь",goal:"Що хочете покращити",goalP:"напр. більше повторних замовлень",
+ email:"Email",emailS:"для чека про оплату",opt:"необов'язково",rlang:"Мова звіту",go:"Отримати безкоштовний огляд",sending:"Надсилаємо…",
+ privacy:"Агент читає лише публічні сторінки й нікому не пише від вашого імені.",
+ need:"Заповніть нішу та місце продажу.",limit:"Ліміт безкоштовних оглядів на сьогодні вичерпано. Спробуйте завтра.",fail:"Не вдалося. Спробуйте ще раз.",
+ pSearch:"Агент шукає конкурентів і читає їхні сайти…",pWrite:"Агент пише звіт…",pQueue:"Звіт у черзі…",wait:"Зазвичай це займає 2–6 хвилин. Сторінку можна закрити й повернутися за цим посиланням.",
+ failed:"Не вдалося зібрати звіт.",retry:"Спробувати ще раз",retryFree:"Повторна спроба безкоштовна.",
+ preview:"Безкоштовний огляд",report:"Звіт для",summary:"Головне",market:"Ринок",comps:"Конкуренти",threat:"Загроза",plus:"Переваги",minus:"Слабкі місця",pricing:"Ціни",
+ gaps:"Що ніхто не робить добре",you:"Ваш бізнес",yp:"Ваші сильні сторони",ym:"Де ви програєте",recs:"Рекомендації",first:"Перший крок",impact:"вплив",effort:"зусилля",
+ high:"високий",medium:"середній",low:"низький",eh:"великі",em:"середні",el:"малі",sources:"Джерела",caveats:"Що не вдалося перевірити",
+ unlock:"Відкрити повний звіт",inFull:"У повному звіті:",l1:"до 8 конкурентів із цінами та слабкими місцями",l2:"прогалини ринку, які можна зайняти",l3:"до 10 рекомендацій з першим кроком",
+ more:n=>`Ще рекомендацій у цьому огляді: ${n}`,pay:"Оплатити",once:"Разовий платіж. Звіт залишається за вашим посиланням.",noPay:"Оплату ще не підключено.",
+ copy:"Копіювати посилання",copied:"Скопійовано",print:"Друк / PDF",again:"Новий аналіз",notFound:"Звіт не знайдено.",paidWait:"Оплату отримано. Готуємо повний звіт."},
+en:{h1:"See what your competitors do better, and what to do about it",
+ lead:"Describe your business. The agent finds real competitors in your niche, breaks down their strengths and weak spots, and gives you concrete next steps.",
+ s1:"Fill in a short form: niche, city or country, website.",s2:"In a few minutes you get a free preview: 3 competitors and the first recommendation.",s3:"Like it? Unlock the full report: up to 8 competitors, market gaps, up to 10 recommendations with a first step.",
+ free:"Free",freeD:"3 competitors, 1 recommendation",full:"Full report",fullD:"up to 8 competitors, up to 10 recommendations, sources",
+ name:"Business name",niche:"Niche: what you sell",nicheP:"e.g. coffee shop with fresh pastry",location:"Where you sell",locationP:"city, country or “online, Europe”",
+ website:"Website or social page",about:"About the business",aboutS:"prices, customers, what you are proud of",goal:"What you want to improve",goalP:"e.g. more repeat orders",
+ email:"Email",emailS:"for the payment receipt",opt:"optional",rlang:"Report language",go:"Get the free preview",sending:"Sending…",
+ privacy:"The agent reads public pages only and never contacts anyone on your behalf.",
+ need:"Fill in the niche and where you sell.",limit:"Today's free preview limit is reached. Try again tomorrow.",fail:"That did not work. Try again.",
+ pSearch:"The agent is finding competitors and reading their sites…",pWrite:"The agent is writing the report…",pQueue:"The report is queued…",wait:"This usually takes 2–6 minutes. You can close the page and come back to this link.",
+ failed:"The report could not be built.",retry:"Try again",retryFree:"Retrying is free.",
+ preview:"Free preview",report:"Report for",summary:"The short version",market:"Market",comps:"Competitors",threat:"Threat",plus:"Strengths",minus:"Weak spots",pricing:"Pricing",
+ gaps:"What nobody does well",you:"Your business",yp:"Your strengths",ym:"Where you lose",recs:"Recommendations",first:"First step",impact:"impact",effort:"effort",
+ high:"high",medium:"medium",low:"low",eh:"high",em:"medium",el:"low",sources:"Sources",caveats:"What could not be verified",
+ unlock:"Unlock the full report",inFull:"In the full report:",l1:"up to 8 competitors with pricing and weak spots",l2:"market gaps you can take",l3:"up to 10 recommendations with a first step",
+ more:n=>`More recommendations in this preview: ${n}`,pay:"Pay",once:"One-time payment. The report stays at your link.",noPay:"Payments are not connected yet.",
+ copy:"Copy link",copied:"Copied",print:"Print / PDF",again:"New analysis",notFound:"Report not found.",paidWait:"Payment received. Preparing the full report."}};
+const RL={uk:"Українська",en:"English",it:"Italiano",de:"Deutsch",pl:"Polski",es:"Español",fr:"Français"};
+const $=s=>document.querySelector(s), main=$("#main");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const url=u=>/^https?:\/\/[^\s"'<>]+$/i.test(String(u||""))?u:"";
+let ui="en";try{ui=localStorage.getItem("nr:ui")||((navigator.language||"").startsWith("uk")||(navigator.language||"").startsWith("ru")?"uk":"en")}catch(e){}
+if(!T[ui])ui="en";
+let t=T[ui], cfg={price:{cents:2900,currency:"eur"}}, data=null, timer=0, busy=false, note="";
+const rid=(location.pathname.match(/^\/r\/([\w-]+)/)||[])[1];
+const money=p=>{try{return new Intl.NumberFormat(ui,{style:"currency",currency:p.currency.toUpperCase(),maximumFractionDigits:p.cents%100?2:0}).format(p.cents/100)}catch(e){return (p.cents/100)+" "+p.currency.toUpperCase()}};
+const api=async(path,opt)=>{const r=await fetch(path,opt);let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw Object.assign(new Error(j.error||"error"),{status:r.status});return j};
+const list=(a,cls)=>a&&a.length?`<ul class="pm ${cls}">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
+
+function home(){
+  const price=money(cfg.price);
+  main.innerHTML=`<div class="hero"><div>
+    <h1>${esc(t.h1)}</h1><p class="lead">${esc(t.lead)}</p>
+    <ul class="steps">${[t.s1,t.s2,t.s3].map((s,i)=>`<li><b>${i+1}</b><span>${esc(s)}</span></li>`).join("")}</ul>
+    <div class="plans"><div><b>${esc(t.free)}</b><span>${esc(t.freeD)}</span></div><div><b>${esc(price)}</b><span>${esc(t.full)}: ${esc(t.fullD)}</span></div></div>
+  </div>
+  <form class="card" id="f" novalidate>
+    <label>${esc(t.niche)}<input name="niche" required maxlength="200" placeholder="${esc(t.nicheP)}"></label>
+    <label>${esc(t.location)}<input name="location" required maxlength="120" placeholder="${esc(t.locationP)}"></label>
+    <label>${esc(t.name)} <small>${esc(t.opt)}</small><input name="name" maxlength="120"></label>
+    <label>${esc(t.website)} <small>${esc(t.opt)}</small><input name="website" maxlength="300" inputmode="url" placeholder="https://"></label>
+    <label>${esc(t.about)} <small>${esc(t.aboutS)}</small><textarea name="about" maxlength="1500"></textarea></label>
+    <label>${esc(t.goal)} <small>${esc(t.opt)}</small><input name="goal" maxlength="500" placeholder="${esc(t.goalP)}"></label>
+    <label>${esc(t.email)} <small>${esc(t.emailS)}, ${esc(t.opt)}</small><input name="email" type="email" maxlength="200" autocomplete="email"></label>
+    <label>${esc(t.rlang)}<select name="lang">${Object.keys(RL).map(k=>`<option value="${k}"${k===ui?" selected":""}>${RL[k]}</option>`).join("")}</select></label>
+    <p class="msg" id="m" role="alert" hidden></p>
+    <button class="btn" id="go">${esc(t.go)}</button>
+    <p class="fine">${esc(t.privacy)}</p>
+  </form></div>`;
+  $("#f").addEventListener("submit",async e=>{
+    e.preventDefault();
+    const b=Object.fromEntries(new FormData(e.target)), m=$("#m"), go=$("#go");
+    for(const k in b)b[k]=b[k].trim();
+    if(b.niche.length<3||b.location.length<2){m.textContent=t.need;m.hidden=false;return}
+    go.disabled=true;go.textContent=t.sending;m.hidden=true;
+    try{const r=await api("/api/reports",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});location.href="/r/"+r.id}
+    catch(err){m.textContent=err.status===429?t.limit:t.fail;m.hidden=false;go.disabled=false;go.textContent=t.go}
+  });
+}
+
+const threat=n=>`<div class="threat">${[1,2,3,4,5].map(i=>`<i${i<=n?' class="on"':""}></i>`).join("")}<span>&nbsp;${esc(t.threat)} ${n}/5</span></div>`;
+const comp=c=>`<article class="card comp"><h3>${esc(c.name)}${url(c.url)?` <a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(new URL(c.url).hostname.replace(/^www\./,""))} ↗</a>`:""}</h3>
+  <p>${esc(c.positioning)}</p>${threat(c.threat)}
+  ${c.strengths?.length?`<div class="k">${esc(t.plus)}</div>${list(c.strengths,"plus")}`:""}
+  ${c.weaknesses?.length?`<div class="k">${esc(t.minus)}</div>${list(c.weaknesses,"minus")}`:""}
+  ${c.pricing?`<div class="k">${esc(t.pricing)}</div><p>${esc(c.pricing)}</p>`:""}</article>`;
+const rec=(r,i)=>`<article class="card rec"><div class="tags"><span class="tag ${esc(r.impact)}">${esc(t.impact)}: ${esc(t[r.impact]||r.impact)}</span><span class="tag">${esc(t.effort)}: ${esc(t["e"+(r.effort||"")[0]]||r.effort)}</span></div>
+  <h3>${i+1}. ${esc(r.title)}</h3><p>${esc(r.why)}</p><div class="step"><b>${esc(t.first)}:</b> ${esc(r.first_step)}</div></article>`;
+const sec=(title,body)=>body?`<section class="sec"><h2>${esc(title)}</h2>${body}</section>`:"";
+const progress=(stage,extra)=>`<div class="card prog" role="status"><b>${esc(extra||"")} ${esc(stage==="write"?t.pWrite:stage==="search"?t.pSearch:t.pQueue)}</b><div class="bar"><i></i></div><p class="fine">${esc(t.wait)}</p></div>`;
+const failed=d=>`<div class="card prog"><b class="msg">${esc(t.failed)}</b><p class="fine">${esc(d.error)} ${d.paid?esc(t.retryFree):""}</p><div><button class="btn" data-a="retry">${esc(t.retry)}</button></div></div>`;
+
+function view(){
+  const d=data, who=d.input.name||d.input.niche, price=money(d.price);
+  let h=`<p class="fine">${esc(d.report?t.report:t.preview)}</p><h1 style="font-size:clamp(24px,4vw,34px)">${esc(who)}</h1><p class="lead" style="margin-top:6px">${esc(d.input.niche)} · ${esc(d.input.location)}</p>`;
+  if(d.report){const r=d.report;
+    h+=`<div class="row sec noprint"><button class="btn ghost" data-a="copy">${esc(t.copy)}</button><button class="btn ghost" data-a="print">${esc(t.print)}</button><a class="btn ghost" href="/">${esc(t.again)}</a></div>`
+     +sec(t.summary,`<div class="card sum">${esc(r.summary)}</div>`)
+     +sec(t.market,r.market&&`<p>${esc(r.market)}</p>`)
+     +sec(t.recs,r.recommendations.length&&`<div class="grid">${r.recommendations.map(rec).join("")}</div>`)
+     +sec(t.comps,r.competitors.length&&`<div class="grid two">${r.competitors.slice().sort((a,b)=>b.threat-a.threat).map(comp).join("")}</div>`)
+     +sec(t.gaps,r.gaps.length&&`<div class="card">${list(r.gaps,"dot")}</div>`)
+     +sec(t.you,(r.your_strengths.length||r.your_weaknesses.length)&&`<div class="grid two"><div class="card"><div class="k" style="margin:0">${esc(t.yp)}</div>${list(r.your_strengths,"plus")}</div><div class="card"><div class="k" style="margin:0">${esc(t.ym)}</div>${list(r.your_weaknesses,"minus")}</div></div>`)
+     +sec(t.caveats,r.caveats&&`<p class="fine" style="font-size:15px">${esc(r.caveats)}</p>`)
+     +sec(t.sources,r.sources.filter(s=>url(s.url)).length&&`<div class="src">${r.sources.filter(s=>url(s.url)).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title||s.url)}</a>`).join("")}</div>`);
+  }else{
+    if(d.paid)h+=`<div class="sec">${d.full_status==="failed"?failed(d):progress(d.stage,t.paidWait)}</div>`;
+    else if(d.preview_status==="failed")h+=`<div class="sec">${failed(d)}</div>`;
+    else if(!d.teaser)h+=`<div class="sec">${progress(d.stage)}</div>`;
+    if(d.teaser){const s=d.teaser;
+      h+=sec(t.summary,`<div class="card sum">${esc(s.summary)}</div>`)
+       +sec(t.comps,`<div class="grid two">${s.competitors.map(comp).join("")}</div>`)
+       +sec(t.recs,`<div class="grid">${s.recommendations.map(rec).join("")}</div>`);
+      if(!d.paid)h+=`<section class="sec"><div class="card pay"><h2>${esc(t.unlock)}</h2>
+        <div><b>${esc(t.inFull)}</b><ul class="pm dot" style="margin-top:6px"><li>${esc(t.l1)}</li><li>${esc(t.l2)}</li><li>${esc(t.l3)}</li></ul></div>
+        ${s.locked.recommendations?`<p class="fine">${esc(t.more(s.locked.recommendations))}</p>`:""}
+        <div class="row"><button class="btn" data-a="pay"${busy?" disabled":""}>${esc(t.pay)} ${esc(price)}</button><span class="fine">${esc(t.once)}</span></div>
+        ${note?`<p class="msg" role="alert" style="color:inherit">${esc(note)}</p>`:""}</div></section>`;
+    }
+  }
+  main.innerHTML=h;
+}
+
+async function load(){
+  clearTimeout(timer);
+  try{data=await api("/api/reports/"+rid)}catch(e){
+    if(e.status===404){main.innerHTML=`<div class="card"><b>${esc(t.notFound)}</b><p style="margin-top:10px"><a class="btn" href="/">${esc(t.again)}</a></p></div>`;return}
+    timer=setTimeout(load,5000);return}
+  view();
+  const working=["queued","running"].includes(data.preview_status)||["queued","running"].includes(data.full_status);
+  if(working)timer=setTimeout(load,3000);
+}
+
+main.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+  if(a==="print"){window.print();return}
+  if(a==="copy"){try{await navigator.clipboard.writeText(location.origin+"/r/"+rid);b.textContent=t.copied;setTimeout(()=>b.textContent=t.copy,1500)}catch(err){}return}
+  if(a==="retry"){b.disabled=true;try{await api(`/api/reports/${rid}/retry`,{method:"POST"})}catch(err){}load();return}
+  if(a==="pay"){busy=true;note="";view();
+    try{const r=await api(`/api/reports/${rid}/checkout`,{method:"POST"});if(r.url){location.href=r.url;return}}
+    catch(err){note=err.status===503?t.noPay:t.fail}
+    busy=false;load()}
+});
+$("#ui").value=ui;
+$("#ui").addEventListener("change",e=>{ui=e.target.value;t=T[ui];document.documentElement.lang=ui;try{localStorage.setItem("nr:ui",ui)}catch(err){}rid?(data&&view()):home()});
+document.documentElement.lang=ui;
+
+(async()=>{
+  if(!rid){home();try{cfg=await api("/api/config");home()}catch(e){}return}
+  const sid=new URLSearchParams(location.search).get("session_id");
+  if(sid){try{await api(`/api/reports/${rid}/confirm?session_id=${encodeURIComponent(sid)}`,{method:"POST"})}catch(e){}history.replaceState(null,"","/r/"+rid)}
+  load();
+})();
+}
+</script>
+</body>
+</html>
