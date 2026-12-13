@@ -59,3 +59,16 @@ pip install pytest httpx && python -m pytest tests
 - Листа з посиланням на звіт після оплати.
 - Сторінок «Умови» та «Конфіденційність»: потрібні перед прийомом платежів.
 - Обліку витрат на API за звіт.
+
+## Мобільні застосунки
+
+`mobile/` містить оболонку Capacitor над тим самим інтерфейсом. Покупка всередині застосунку йде через
+Google Play Billing (продукт `full_report`), сервер перевіряє її в Google (`POST /api/play/verify`).
+
+```
+cd mobile && npm ci
+NR_API_URL=https://ваш-сервер npm run android   # збирає www і синхронізує android/
+```
+
+Збірка `.aab`/`.apk`: GitHub Actions, workflow `niche-radar-android`. Потрібні Node 24 і Java 21.
+Покрокова інструкція для Play Console, тексти картки й відповіді на анкети: `mobile/store/GOOGLE_PLAY.md`.

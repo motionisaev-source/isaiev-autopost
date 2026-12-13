@@ -84,3 +84,31 @@ def test_failed_run_can_be_retried(client, monkeypatch):
     assert d["preview_status"] == "failed" and d["error"] == "boom"
     assert client.post(f"/api/reports/{rid}/retry").status_code == 200
     assert wait(client, rid, "preview_status")["preview_status"] == "done"
+
+
+def test_play_purchase_unlocks_the_report_google_names(client, monkeypatch):
+    from app import main, play
+    rid = client.post("/api/reports", json=BODY).json()["id"]
+    other = client.post("/api/reports", json=BODY).json()["id"]
+    wait(client, rid, "preview_status")
+    consumed = []
+    monkeypatch.setattr(play, "verify", lambda token: rid)
+    monkeypatch.setattr(play, "consume", consumed.append)
+    r = client.post("/api/play/verify", json={"purchase_token": "tok-1234567890"})
+    assert r.json() == {"paid": True, "id": rid} and consumed == ["tok-1234567890"]
+    assert wait(client, rid, "full_status")["paid"]
+    assert not client.get(f"/api/reports/{other}").json()["paid"]
+
+    def bad(token):
+        raise play.Invalid("Purchase not found.")
+    monkeypatch.setattr(play, "verify", bad)
+    assert client.post("/api/play/verify", json={"purchase_token": "forged-token-000"}).status_code == 400
+
+
+def test_play_not_configured_flag_and_delete(client):
+    rid = client.post("/api/reports", json=BODY).json()["id"]
+    assert client.post("/api/play/verify", json={"purchase_token": "tok-1234567890"}).status_code == 503
+    assert client.post(f"/api/reports/{rid}/flag", json={"reason": "wrong competitor"}).status_code == 200
+    assert client.delete(f"/api/reports/{rid}").status_code == 200
+    assert client.get(f"/api/reports/{rid}").status_code == 404
+    assert client.get("/privacy").status_code == 200 and client.get("/terms").status_code == 200

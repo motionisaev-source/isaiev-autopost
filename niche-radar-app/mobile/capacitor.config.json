@@ -1,0 +1,7 @@
+{
+  "appId": "team.mela.nicheradar",
+  "appName": "Niche Radar",
+  "webDir": "www",
+  "android": { "backgroundColor": "#f2f4ec" },
+  "ios": { "backgroundColor": "#f2f4ec" }
+}

@@ -1,0 +1,79 @@
+name: niche-radar-android
+
+# Builds the Niche Radar Android app (niche-radar-app/mobile).
+# With the signing secrets set it produces a signed .aab for Google Play; without them, a debug .apk for testing.
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: "Play version code (must grow with every upload)"
+        default: ""
+      version_name:
+        description: "Version shown to users"
+        default: "1.0.0"
+  push:
+    paths:
+      - "niche-radar-app/mobile/**"
+      - "niche-radar-app/static/**"
+      - ".github/workflows/niche-radar-android.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: niche-radar-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: niche-radar-app/mobile
+    env:
+      # Public address of the backend. Set the repository variable NR_API_URL before a store build.
+      NR_API_URL: ${{ vars.NR_API_URL || 'https://radar.example.com' }}
+      VERSION_CODE: ${{ inputs.version_code || github.run_number }}
+      VERSION_NAME: ${{ inputs.version_name || '1.0.0' }}
+      HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: niche-radar-app/mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Web bundle
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+      - name: Signed bundle for Google Play
+        if: env.HAS_KEYSTORE == 'true'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          case "$NR_API_URL" in *example.com*) echo "Set the repository variable NR_API_URL first"; exit 1;; esac
+          export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/upload.jks"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE_FILE"
+          cd android && ./gradlew --no-daemon bundleRelease
+          rm -f "$ANDROID_KEYSTORE_FILE"
+      - name: Debug apk
+        if: env.HAS_KEYSTORE != 'true'
+        run: cd android && ./gradlew --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: niche-radar-android
+          if-no-files-found: error
+          path: |
+            niche-radar-app/mobile/android/app/build/outputs/bundle/release/*.aab
+            niche-radar-app/mobile/android/app/build/outputs/apk/debug/*.apk

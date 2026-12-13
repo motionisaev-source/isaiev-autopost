@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Niche Radar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,11 +20,14 @@ h1,h2,h3,p,ul{margin:0}ul{padding:0;list-style:none}
 a{color:var(--lime-ink)}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--lime-ink);outline-offset:2px}
-header{display:flex;align-items:center;gap:12px;max-width:1120px;margin:0 auto;padding:14px 16px}
+header{display:flex;align-items:center;gap:12px;max-width:1120px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 14px max(16px,env(safe-area-inset-left,0px))}
 header a.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);font:700 15px var(--d);white-space:nowrap}
 header i{width:28px;height:28px;border-radius:8px;background:var(--lime);display:grid;place-items:center;color:var(--on-lime)}
 header select{margin-left:auto;width:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px}
-main{max-width:1120px;margin:0 auto;padding:8px 16px 64px}
+main{max-width:1120px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px))}
+footer{max-width:1120px;margin:0 auto;padding:16px 16px calc(32px + env(safe-area-inset-bottom,0px));display:flex;gap:16px;flex-wrap:wrap;font-size:13px}footer a{color:var(--mute)}
+.mine{display:grid;gap:8px}.mine button{display:flex;justify-content:space-between;gap:12px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;cursor:pointer}.mine small{color:var(--mute);white-space:nowrap}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
 .hero{display:grid;gap:24px;align-items:start}
 @media(min-width:900px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:40px}}
 h1{font:700 clamp(28px,5vw,44px)/1.08 var(--d);letter-spacing:-.02em}
@@ -36,7 +39,7 @@ h1{font:700 clamp(28px,5vw,44px)/1.08 var(--d);letter-spacing:-.02em}
 .plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
 .plans div{border:1px solid var(--line);border-radius:14px;padding:14px}
 .plans div+div{background:var(--lime);color:var(--on-lime);border-color:var(--lime)}
-.plans b{display:block;font:700 20px var(--d)}.plans span{font-size:14px}
+.plans b{display:block;font:700 clamp(13px,3.9vw,20px) var(--d);overflow-wrap:anywhere}.plans span{font-size:14px}
 form{display:grid;gap:12px}
 label{display:grid;gap:5px;font-size:14px;font-weight:600}
 label small{font-weight:400;color:var(--mute)}
@@ -87,6 +90,8 @@ textarea{resize:vertical;min-height:84px}
   <select id="ui" aria-label="Language"><option value="uk">Українська</option><option value="en">English</option></select>
 </header>
 <main id="main"></main>
+<footer><a id="lp" target="_blank" rel="noopener"></a><a id="lt" target="_blank" rel="noopener"></a></footer>
+<!--native-->
 <script>
 {
 const T={
@@ -106,6 +111,7 @@ uk:{h1:"Дізнайтеся, чим конкуренти кращі за вас
  high:"високий",medium:"середній",low:"низький",eh:"великі",em:"середні",el:"малі",sources:"Джерела",caveats:"Що не вдалося перевірити",
  unlock:"Відкрити повний звіт",inFull:"У повному звіті:",l1:"до 8 конкурентів із цінами та слабкими місцями",l2:"прогалини ринку, які можна зайняти",l3:"до 10 рекомендацій з першим кроком",
  more:n=>`Ще рекомендацій у цьому огляді: ${n}`,pay:"Оплатити",once:"Разовий платіж. Звіт залишається за вашим посиланням.",noPay:"Оплату ще не підключено.",
+ mine:"Мої звіти",back:"← Усі звіти",pending:"Оплату не завершено. Якщо гроші списано, звіт відкриється автоматично.",flag:"Повідомити про проблему",flagP:"Що не так у звіті?",send:"Надіслати",thanks:"Дякуємо, ми перевіримо.",del:"Видалити звіт",delSure:"Видалити назавжди?",privacy2:"Конфіденційність",terms:"Умови",ai:"Звіт створено ШІ на основі публічних сторінок. Перевіряйте важливі факти перед рішеннями.",
  copy:"Копіювати посилання",copied:"Скопійовано",print:"Друк / PDF",again:"Новий аналіз",notFound:"Звіт не знайдено.",paidWait:"Оплату отримано. Готуємо повний звіт."},
 en:{h1:"See what your competitors do better, and what to do about it",
  lead:"Describe your business. The agent finds real competitors in your niche, breaks down their strengths and weak spots, and gives you concrete next steps.",
@@ -123,6 +129,7 @@ en:{h1:"See what your competitors do better, and what to do about it",
  high:"high",medium:"medium",low:"low",eh:"high",em:"medium",el:"low",sources:"Sources",caveats:"What could not be verified",
  unlock:"Unlock the full report",inFull:"In the full report:",l1:"up to 8 competitors with pricing and weak spots",l2:"market gaps you can take",l3:"up to 10 recommendations with a first step",
  more:n=>`More recommendations in this preview: ${n}`,pay:"Pay",once:"One-time payment. The report stays at your link.",noPay:"Payments are not connected yet.",
+ mine:"My reports",back:"← All reports",pending:"Payment was not completed. If you were charged, the report unlocks automatically.",flag:"Report a problem",flagP:"What is wrong in the report?",send:"Send",thanks:"Thank you, we will check it.",del:"Delete report",delSure:"Delete forever?",privacy2:"Privacy",terms:"Terms",ai:"This report is AI-generated from public pages. Check important facts before acting on them.",
  copy:"Copy link",copied:"Copied",print:"Print / PDF",again:"New analysis",notFound:"Report not found.",paidWait:"Payment received. Preparing the full report."}};
 const RL={uk:"Українська",en:"English",it:"Italiano",de:"Deutsch",pl:"Polski",es:"Español",fr:"Français"};
 const $=s=>document.querySelector(s), main=$("#main");
@@ -130,14 +137,21 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const url=u=>/^https?:\/\/[^\s"'<>]+$/i.test(String(u||""))?u:"";
 let ui="en";try{ui=localStorage.getItem("nr:ui")||((navigator.language||"").startsWith("uk")||(navigator.language||"").startsWith("ru")?"uk":"en")}catch(e){}
 if(!T[ui])ui="en";
-let t=T[ui], cfg={price:{cents:2900,currency:"eur"}}, data=null, timer=0, busy=false, note="";
-const rid=(location.pathname.match(/^\/r\/([\w-]+)/)||[])[1];
+const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const API=window.NR_API||"", IAP=window.NR&&window.NR.NativePurchases, PID=window.NR_PRODUCT||"full_report";
+let t=T[ui], cfg={price:{cents:2900,currency:"eur"}}, data=null, timer=0, busy=false, note="", storePrice="";
+let rid=NATIVE?null:(location.pathname.match(/^\/r\/([\w-]+)/)||[])[1];
+const mine=()=>{try{return JSON.parse(localStorage.getItem("nr:mine")||"[]")}catch(e){return []}};
+const saveMine=a=>{try{localStorage.setItem("nr:mine",JSON.stringify(a.slice(0,30)))}catch(e){}};
+const open=id=>{if(!NATIVE){location.href="/r/"+id;return}rid=id;data=null;note="";main.innerHTML="";load();scrollTo(0,0)};
+const goHome=()=>{if(!NATIVE){location.href="/";return}clearTimeout(timer);rid=null;home();scrollTo(0,0)};
+const links=()=>{$("#lp").textContent=t.privacy2;$("#lp").href=API+"/privacy";$("#lt").textContent=t.terms;$("#lt").href=API+"/terms"};
 const money=p=>{try{return new Intl.NumberFormat(ui,{style:"currency",currency:p.currency.toUpperCase(),maximumFractionDigits:p.cents%100?2:0}).format(p.cents/100)}catch(e){return (p.cents/100)+" "+p.currency.toUpperCase()}};
-const api=async(path,opt)=>{const r=await fetch(path,opt);let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw Object.assign(new Error(j.error||"error"),{status:r.status});return j};
+const api=async(path,opt)=>{const r=await fetch(API+path,opt);let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw Object.assign(new Error(j.error||"error"),{status:r.status});return j};
 const list=(a,cls)=>a&&a.length?`<ul class="pm ${cls}">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
 
 function home(){
-  const price=money(cfg.price);
+  const price=storePrice||money(cfg.price), my=mine();
   main.innerHTML=`<div class="hero"><div>
     <h1>${esc(t.h1)}</h1><p class="lead">${esc(t.lead)}</p>
     <ul class="steps">${[t.s1,t.s2,t.s3].map((s,i)=>`<li><b>${i+1}</b><span>${esc(s)}</span></li>`).join("")}</ul>
@@ -150,19 +164,20 @@ function home(){
     <label>${esc(t.website)} <small>${esc(t.opt)}</small><input name="website" maxlength="300" inputmode="url" placeholder="https://"></label>
     <label>${esc(t.about)} <small>${esc(t.aboutS)}</small><textarea name="about" maxlength="1500"></textarea></label>
     <label>${esc(t.goal)} <small>${esc(t.opt)}</small><input name="goal" maxlength="500" placeholder="${esc(t.goalP)}"></label>
-    <label>${esc(t.email)} <small>${esc(t.emailS)}, ${esc(t.opt)}</small><input name="email" type="email" maxlength="200" autocomplete="email"></label>
+    ${NATIVE?"":`<label>${esc(t.email)} <small>${esc(t.emailS)}, ${esc(t.opt)}</small><input name="email" type="email" maxlength="200" autocomplete="email"></label>`}
     <label>${esc(t.rlang)}<select name="lang">${Object.keys(RL).map(k=>`<option value="${k}"${k===ui?" selected":""}>${RL[k]}</option>`).join("")}</select></label>
     <p class="msg" id="m" role="alert" hidden></p>
     <button class="btn" id="go">${esc(t.go)}</button>
     <p class="fine">${esc(t.privacy)}</p>
-  </form></div>`;
+  </form></div>
+  ${my.length?`<section class="sec"><h2>${esc(t.mine)}</h2><div class="mine">${my.map(m=>`<button type="button" data-open="${esc(m.id)}"><b>${esc(m.title)}</b><small>${esc(new Date(m.ts).toLocaleDateString(ui))}</small></button>`).join("")}</div></section>`:""}`;
   $("#f").addEventListener("submit",async e=>{
     e.preventDefault();
     const b=Object.fromEntries(new FormData(e.target)), m=$("#m"), go=$("#go");
     for(const k in b)b[k]=b[k].trim();
     if(b.niche.length<3||b.location.length<2){m.textContent=t.need;m.hidden=false;return}
     go.disabled=true;go.textContent=t.sending;m.hidden=true;
-    try{const r=await api("/api/reports",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});location.href="/r/"+r.id}
+    try{const r=await api("/api/reports",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});saveMine([{id:r.id,title:b.name||b.niche,ts:Date.now()},...mine()]);open(r.id)}
     catch(err){m.textContent=err.status===429?t.limit:t.fail;m.hidden=false;go.disabled=false;go.textContent=t.go}
   });
 }
@@ -180,10 +195,11 @@ const progress=(stage,extra)=>`<div class="card prog" role="status"><b>${esc(ext
 const failed=d=>`<div class="card prog"><b class="msg">${esc(t.failed)}</b><p class="fine">${esc(d.error)} ${d.paid?esc(t.retryFree):""}</p><div><button class="btn" data-a="retry">${esc(t.retry)}</button></div></div>`;
 
 function view(){
-  const d=data, who=d.input.name||d.input.niche, price=money(d.price);
-  let h=`<p class="fine">${esc(d.report?t.report:t.preview)}</p><h1 style="font-size:clamp(24px,4vw,34px)">${esc(who)}</h1><p class="lead" style="margin-top:6px">${esc(d.input.niche)} · ${esc(d.input.location)}</p>`;
+  const d=data, who=d.input.name||d.input.niche, price=storePrice||money(d.price);
+  const tools=`<section class="sec noprint"><p class="fine">${esc(t.ai)}</p><div class="row" style="margin-top:10px"><button class="btn ghost" data-a="flag">${esc(t.flag)}</button><button class="btn ghost danger" data-a="del">${esc(t.del)}</button></div><div id="fb" hidden style="margin-top:10px;display:grid;gap:8px;max-width:520px"><textarea id="fr" maxlength="1000" placeholder="${esc(t.flagP)}"></textarea><div><button class="btn" data-a="flagsend">${esc(t.send)}</button></div></div></section>`;
+  let h=`${NATIVE?`<p class="noprint"><button class="btn ghost" data-a="home">${esc(t.back)}</button></p><br>`:""}<p class="fine">${esc(d.report?t.report:t.preview)}</p><h1 style="font-size:clamp(24px,4vw,34px)">${esc(who)}</h1><p class="lead" style="margin-top:6px">${esc(d.input.niche)} · ${esc(d.input.location)}</p>`;
   if(d.report){const r=d.report;
-    h+=`<div class="row sec noprint"><button class="btn ghost" data-a="copy">${esc(t.copy)}</button><button class="btn ghost" data-a="print">${esc(t.print)}</button><a class="btn ghost" href="/">${esc(t.again)}</a></div>`
+    h+=`<div class="row sec noprint"><button class="btn ghost" data-a="copy">${esc(t.copy)}</button>${NATIVE?"":`<button class="btn ghost" data-a="print">${esc(t.print)}</button><a class="btn ghost" href="/">${esc(t.again)}</a>`}</div>`
      +sec(t.summary,`<div class="card sum">${esc(r.summary)}</div>`)
      +sec(t.market,r.market&&`<p>${esc(r.market)}</p>`)
      +sec(t.recs,r.recommendations.length&&`<div class="grid">${r.recommendations.map(rec).join("")}</div>`)
@@ -207,13 +223,13 @@ function view(){
         ${note?`<p class="msg" role="alert" style="color:inherit">${esc(note)}</p>`:""}</div></section>`;
     }
   }
-  main.innerHTML=h;
+  main.innerHTML=h+(d.report||d.teaser?tools:"");
 }
 
 async function load(){
   clearTimeout(timer);
   try{data=await api("/api/reports/"+rid)}catch(e){
-    if(e.status===404){main.innerHTML=`<div class="card"><b>${esc(t.notFound)}</b><p style="margin-top:10px"><a class="btn" href="/">${esc(t.again)}</a></p></div>`;return}
+    if(e.status===404){main.innerHTML=`<div class="card"><b>${esc(t.notFound)}</b><p style="margin-top:10px"><button class="btn" data-a="home">${esc(t.again)}</button></p></div>`;saveMine(mine().filter(m=>m.id!==rid));return}
     timer=setTimeout(load,5000);return}
   view();
   const working=["queued","running"].includes(data.preview_status)||["queued","running"].includes(data.full_status);
@@ -221,21 +237,48 @@ async function load(){
 }
 
 main.addEventListener("click",async e=>{
+  const o=e.target.closest("[data-open]");if(o){open(o.dataset.open);return}
   const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+  if(a==="home"){goHome();return}
+  if(a==="flag"){const f=$("#fb");f.hidden=!f.hidden;if(!f.hidden)$("#fr").focus();return}
+  if(a==="flagsend"){const v=$("#fr").value.trim();if(v.length<3)return;b.disabled=true;
+    try{await api(`/api/reports/${rid}/flag`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({reason:v})});$("#fb").innerHTML=`<p class="fine">${esc(t.thanks)}</p>`}catch(err){b.disabled=false}return}
+  if(a==="del"){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent=t.delSure;return}
+    try{await api("/api/reports/"+rid,{method:"DELETE"});saveMine(mine().filter(m=>m.id!==rid));goHome()}catch(err){}return}
   if(a==="print"){window.print();return}
-  if(a==="copy"){try{await navigator.clipboard.writeText(location.origin+"/r/"+rid);b.textContent=t.copied;setTimeout(()=>b.textContent=t.copy,1500)}catch(err){}return}
+  if(a==="copy"){try{await navigator.clipboard.writeText((API||location.origin)+"/r/"+rid);b.textContent=t.copied;setTimeout(()=>b.textContent=t.copy,1500)}catch(err){}return}
   if(a==="retry"){b.disabled=true;try{await api(`/api/reports/${rid}/retry`,{method:"POST"})}catch(err){}load();return}
   if(a==="pay"){busy=true;note="";view();
-    try{const r=await api(`/api/reports/${rid}/checkout`,{method:"POST"});if(r.url){location.href=r.url;return}}
-    catch(err){note=err.status===503?t.noPay:t.fail}
+    try{
+      if(NATIVE){ // store rules: digital goods in the app are sold through the store's own billing
+        if(!IAP)throw Object.assign(new Error("no billing"),{status:503});
+        const tx=await IAP.purchaseProduct({productIdentifier:PID,productType:"inapp",quantity:1,appAccountToken:rid,autoAcknowledgePurchases:false});
+        await settle(tx.purchaseToken);
+      }else{const r=await api(`/api/reports/${rid}/checkout`,{method:"POST"});if(r.url){location.href=r.url;return}}
+    }catch(err){note=err.status===503?t.noPay:NATIVE?t.pending:t.fail}
     busy=false;load()}
 });
+// Hand a Google Play purchase to the server, which checks it with Google and unlocks the report.
+async function settle(token){
+  if(!token)throw new Error("no token");
+  await api("/api/play/verify",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({purchase_token:token})});
+  try{await IAP.consumePurchase({purchaseToken:token})}catch(e){}
+}
+// Purchases that were paid but never reached the server (app closed, no network, pending payment).
+async function recover(){
+  if(!NATIVE||!IAP)return;
+  try{const p=await IAP.getProduct({productIdentifier:PID,productType:"inapp"});if(p.product&&p.product.priceString){storePrice=p.product.priceString;rid?(data&&view()):home()}}catch(e){}
+  try{const r=await IAP.getPurchases({productType:"inapp"});for(const x of r.purchases||[])if(x.purchaseToken)try{await settle(x.purchaseToken)}catch(e){}
+    if(rid)load()}catch(e){}
+}
+$(".brand").addEventListener("click",e=>{if(NATIVE){e.preventDefault();goHome()}});
 $("#ui").value=ui;
-$("#ui").addEventListener("change",e=>{ui=e.target.value;t=T[ui];document.documentElement.lang=ui;try{localStorage.setItem("nr:ui",ui)}catch(err){}rid?(data&&view()):home()});
-document.documentElement.lang=ui;
+$("#ui").addEventListener("change",e=>{ui=e.target.value;t=T[ui];document.documentElement.lang=ui;try{localStorage.setItem("nr:ui",ui)}catch(err){}links();rid?(data&&view()):home()});
+document.documentElement.lang=ui;links();
 
 (async()=>{
-  if(!rid){home();try{cfg=await api("/api/config");home()}catch(e){}return}
+  recover();
+  if(!rid){home();try{cfg=await api("/api/config");if(!rid)home()}catch(e){}return}
   const sid=new URLSearchParams(location.search).get("session_id");
   if(sid){try{await api(`/api/reports/${rid}/confirm?session_id=${encodeURIComponent(sid)}`,{method:"POST"})}catch(e){}history.replaceState(null,"","/r/"+rid)}
   load();

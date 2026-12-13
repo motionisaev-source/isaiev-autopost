@@ -17,7 +17,9 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import agent
+from fastapi.middleware.cors import CORSMiddleware
+
+from . import agent, play
 
 ROOT = Path(__file__).resolve().parent.parent
 DB_PATH = os.environ.get("DB_PATH", str(ROOT / "radar.db"))
@@ -30,6 +32,9 @@ stripe.api_key = os.environ.get("STRIPE_SECRET_KEY", "")
 WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
 
 app = FastAPI(title="Niche Radar", docs_url=None, redoc_url=None)
+# The mobile apps load their UI from the device, so they call this API cross-origin.
+app.add_middleware(CORSMiddleware, allow_origins=["https://localhost", "capacitor://localhost"],
+                   allow_methods=["*"], allow_headers=["*"])
 pool = ThreadPoolExecutor(max_workers=4)
 lock = threading.Lock()
 
@@ -51,6 +56,8 @@ def init_db():
             full_status TEXT DEFAULT 'none', full TEXT,
             stage TEXT DEFAULT '', error TEXT DEFAULT '');
         CREATE INDEX IF NOT EXISTS reports_ip ON reports(ip, created);
+        CREATE TABLE IF NOT EXISTS store_purchases(token TEXT PRIMARY KEY, store TEXT, rid TEXT, created REAL);
+        CREATE TABLE IF NOT EXISTS flags(id INTEGER PRIMARY KEY, rid TEXT, reason TEXT, created REAL);
         """)
         # Work interrupted by a restart: run it again.
         rows = con.execute("SELECT id, preview_status, full_status FROM reports "
@@ -220,6 +227,51 @@ async def stripe_webhook(request: Request):
     return {"ok": True}
 
 
+class PlayPurchase(BaseModel):
+    purchase_token: str = Field(min_length=10, max_length=2000)
+
+
+@app.post("/api/play/verify")
+def play_verify(body: PlayPurchase):
+    """Android app: confirm a Google Play purchase and unlock the report it was bought for.
+    The report id comes from Google's record of the purchase, not from the caller."""
+    try:
+        rid = play.verify(body.purchase_token)
+    except play.NotConfigured:
+        raise HTTPException(503, "Payments are not configured yet.")
+    except play.Invalid as e:
+        raise HTTPException(400, str(e))
+    get(rid)
+    with lock, db() as con:
+        con.execute("INSERT OR IGNORE INTO store_purchases(token, store, rid, created) VALUES(?,?,?,?)",
+                    (body.purchase_token, "play", rid, time.time()))
+    mark_paid(rid, "play")
+    play.consume(body.purchase_token)  # lets the same person buy another report later
+    return {"paid": True, "id": rid}
+
+
+class Flag(BaseModel):
+    reason: str = Field(min_length=3, max_length=1000)
+
+
+@app.post("/api/reports/{rid}/flag")
+def flag(rid: str, body: Flag):
+    """Report a problem with AI-generated content (Google Play's AI content policy asks for this)."""
+    get(rid)
+    with lock, db() as con:
+        con.execute("INSERT INTO flags(rid, reason, created) VALUES(?,?,?)", (rid, body.reason, time.time()))
+    return {"ok": True}
+
+
+@app.delete("/api/reports/{rid}")
+def delete_report(rid: str):
+    """Lets a person erase their report and the business details they entered."""
+    get(rid)
+    with lock, db() as con:
+        con.execute("DELETE FROM reports WHERE id=?", (rid,))
+    return {"ok": True}
+
+
 @app.post("/api/reports/{rid}/retry")
 def retry(rid: str):
     """Re-run a failed step. A paid report can always be retried at no charge."""
@@ -243,6 +295,16 @@ def config():
 @app.exception_handler(HTTPException)
 async def http_error(_, exc: HTTPException):
     return JSONResponse({"error": exc.detail}, status_code=exc.status_code)
+
+
+@app.get("/privacy")
+def privacy():
+    return FileResponse(ROOT / "static" / "privacy.html")
+
+
+@app.get("/terms")
+def terms():
+    return FileResponse(ROOT / "static" / "terms.html")
 
 
 @app.get("/")
