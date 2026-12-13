@@ -62,8 +62,9 @@ pip install pytest httpx && python -m pytest tests
 
 ## Мобільні застосунки
 
-`mobile/` містить оболонку Capacitor над тим самим інтерфейсом. Покупка всередині застосунку йде через
-Google Play Billing (продукт `full_report`), сервер перевіряє її в Google (`POST /api/play/verify`).
+`mobile/` містить оболонку Capacitor над тим самим інтерфейсом. Покупка всередині застосунку (продукт `full_report`) йде через
+Google Play Billing на Android і StoreKit на iOS; сервер перевіряє її в Google (`POST /api/play/verify`)
+або в Apple (`POST /api/apple/verify`).
 
 ```
 cd mobile && npm ci
@@ -72,3 +73,6 @@ NR_API_URL=https://ваш-сервер npm run android   # збирає www і �
 
 Збірка `.aab`/`.apk`: GitHub Actions, workflow `niche-radar-android`. Потрібні Node 24 і Java 21.
 Покрокова інструкція для Play Console, тексти картки й відповіді на анкети: `mobile/store/GOOGLE_PLAY.md`.
+
+iOS: `NR_API_URL=https://ваш-сервер npm run ios`, збірка лише на macOS (workflow `niche-radar-ios` або Xcode).
+Інструкція для App Store Connect: `mobile/store/APP_STORE.md`.

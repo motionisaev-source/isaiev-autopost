@@ -138,6 +138,7 @@ const url=u=>/^https?:\/\/[^\s"'<>]+$/i.test(String(u||""))?u:"";
 let ui="en";try{ui=localStorage.getItem("nr:ui")||((navigator.language||"").startsWith("uk")||(navigator.language||"").startsWith("ru")?"uk":"en")}catch(e){}
 if(!T[ui])ui="en";
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const IOS=NATIVE&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==="ios";
 const API=window.NR_API||"", IAP=window.NR&&window.NR.NativePurchases, PID=window.NR_PRODUCT||"full_report";
 let t=T[ui], cfg={price:{cents:2900,currency:"eur"}}, data=null, timer=0, busy=false, note="", storePrice="";
 let rid=NATIVE?null:(location.pathname.match(/^\/r\/([\w-]+)/)||[])[1];
@@ -252,23 +253,31 @@ main.addEventListener("click",async e=>{
     try{
       if(NATIVE){ // store rules: digital goods in the app are sold through the store's own billing
         if(!IAP)throw Object.assign(new Error("no billing"),{status:503});
-        const tx=await IAP.purchaseProduct({productIdentifier:PID,productType:"inapp",quantity:1,appAccountToken:rid,autoAcknowledgePurchases:false});
-        await settle(tx.purchaseToken);
+        const tx=await IAP.purchaseProduct({productIdentifier:PID,productType:"inapp",quantity:1,appAccountToken:IOS?data.app_token:rid,autoAcknowledgePurchases:false});
+        await settle(tx);
       }else{const r=await api(`/api/reports/${rid}/checkout`,{method:"POST"});if(r.url){location.href=r.url;return}}
     }catch(err){note=err.status===503?t.noPay:NATIVE?t.pending:t.fail}
     busy=false;load()}
 });
-// Hand a Google Play purchase to the server, which checks it with Google and unlocks the report.
-async function settle(token){
-  if(!token)throw new Error("no token");
-  await api("/api/play/verify",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({purchase_token:token})});
-  try{await IAP.consumePurchase({purchaseToken:token})}catch(e){}
+// Hand a store purchase to the server, which checks it with Google or Apple and unlocks the report.
+async function settle(tx){
+  const post=(u,b)=>api(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});
+  if(IOS){
+    if(!tx.transactionId)throw new Error("no transaction");
+    await post("/api/apple/verify",{transaction_id:tx.transactionId});
+    try{await IAP.finishTransaction({transactionId:tx.transactionId})}catch(e){}
+  }else{
+    if(!tx.purchaseToken)throw new Error("no token");
+    await post("/api/play/verify",{purchase_token:tx.purchaseToken});
+    try{await IAP.consumePurchase({purchaseToken:tx.purchaseToken})}catch(e){}
+  }
 }
 // Purchases that were paid but never reached the server (app closed, no network, pending payment).
 async function recover(){
   if(!NATIVE||!IAP)return;
   try{const p=await IAP.getProduct({productIdentifier:PID,productType:"inapp"});if(p.product&&p.product.priceString){storePrice=p.product.priceString;rid?(data&&view()):home()}}catch(e){}
-  try{const r=await IAP.getPurchases({productType:"inapp"});for(const x of r.purchases||[])if(x.purchaseToken)try{await settle(x.purchaseToken)}catch(e){}
+  try{const list=IOS?(await IAP.getUnfinishedTransactions()).transactions:(await IAP.getPurchases({productType:"inapp"})).purchases;
+    for(const x of list||[])try{await settle(x)}catch(e){}
     if(rid)load()}catch(e){}
 }
 $(".brand").addEventListener("click",e=>{if(NATIVE){e.preventDefault();goHome()}});

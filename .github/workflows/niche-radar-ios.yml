@@ -1,0 +1,79 @@
+name: niche-radar-ios
+
+# Builds the Niche Radar iOS app (niche-radar-app/mobile/ios).
+# With the App Store Connect secrets set it archives, signs and uploads the build to TestFlight;
+# without them it only checks that the app compiles for the simulator.
+# macOS runners are billed at a higher rate than Linux ones, so this runs on demand or when the iOS project changes.
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: "Build number (must grow with every upload)"
+        default: ""
+      version:
+        description: "Version shown to users"
+        default: "1.0.0"
+  push:
+    paths:
+      - "niche-radar-app/mobile/ios/**"
+      - ".github/workflows/niche-radar-ios.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: niche-radar-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    # a failing xcodebuild must fail the step even though its log is trimmed
+    defaults:
+      run:
+        shell: bash -eo pipefail {0}
+        working-directory: niche-radar-app/mobile
+    env:
+      # Public address of the backend. Set the repository variable NR_API_URL before a store build.
+      NR_API_URL: ${{ vars.NR_API_URL || 'https://radar.example.com' }}
+      BUILD_NUMBER: ${{ inputs.build_number || github.run_number }}
+      VERSION: ${{ inputs.version || '1.0.0' }}
+      CAN_SIGN: ${{ secrets.APPSTORE_PRIVATE_KEY != '' && secrets.APPLE_TEAM_ID != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: niche-radar-app/mobile/package-lock.json
+      - name: Web bundle
+        run: |
+          npm ci
+          npm run build
+          npx cap sync ios
+      - name: Compile for the simulator
+        if: env.CAN_SIGN != 'true'
+        run: |
+          xcodebuild -version
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -40
+      - name: Archive and upload to App Store Connect
+        if: env.CAN_SIGN == 'true'
+        env:
+          APPSTORE_PRIVATE_KEY: ${{ secrets.APPSTORE_PRIVATE_KEY }}
+          APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          case "$NR_API_URL" in *example.com*) echo "Set the repository variable NR_API_URL first"; exit 1;; esac
+          KEY="$RUNNER_TEMP/AuthKey.p8"
+          printf '%s' "$APPSTORE_PRIVATE_KEY" > "$KEY"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$APPSTORE_KEY_ID" -authenticationKeyIssuerID "$APPSTORE_ISSUER_ID")
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            "${AUTH[@]}" archive 2>&1 | tail -40
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist ios/ExportOptions.plist -exportPath "$RUNNER_TEMP/export" "${AUTH[@]}" 2>&1 | tail -40
+          rm -f "$KEY"

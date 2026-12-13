@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field
 
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import agent, play
+from . import agent, apple, play
 
 ROOT = Path(__file__).resolve().parent.parent
 DB_PATH = os.environ.get("DB_PATH", str(ROOT / "radar.db"))
@@ -166,6 +166,10 @@ def read_report(rid: str):
            "input": json.loads(r["input"]), "lang": r["lang"],
            "preview_status": r["preview_status"], "full_status": r["full_status"],
            "price": {"cents": PRICE_CENTS, "currency": CURRENCY}}
+    try:
+        out["app_token"] = apple.app_token(rid)  # buyer token for the iOS purchase
+    except ValueError:
+        pass
     if r["paid"] and r["full_status"] == "done":
         out["report"] = json.loads(r["full"])
     elif r["preview_status"] == "done":
@@ -247,6 +251,28 @@ def play_verify(body: PlayPurchase):
                     (body.purchase_token, "play", rid, time.time()))
     mark_paid(rid, "play")
     play.consume(body.purchase_token)  # lets the same person buy another report later
+    return {"paid": True, "id": rid}
+
+
+class ApplePurchase(BaseModel):
+    transaction_id: str = Field(min_length=1, max_length=40)
+
+
+@app.post("/api/apple/verify")
+def apple_verify(body: ApplePurchase):
+    """iOS app: confirm an App Store purchase and unlock the report it was bought for.
+    The report id comes from Apple's record of the transaction, not from the caller."""
+    try:
+        rid = apple.verify(body.transaction_id)
+    except apple.NotConfigured:
+        raise HTTPException(503, "Payments are not configured yet.")
+    except apple.Invalid as e:
+        raise HTTPException(400, str(e))
+    get(rid)
+    with lock, db() as con:
+        con.execute("INSERT OR IGNORE INTO store_purchases(token, store, rid, created) VALUES(?,?,?,?)",
+                    (body.transaction_id, "apple", rid, time.time()))
+    mark_paid(rid, "apple")
     return {"paid": True, "id": rid}
 
 

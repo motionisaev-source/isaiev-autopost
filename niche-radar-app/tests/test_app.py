@@ -112,3 +112,23 @@ def test_play_not_configured_flag_and_delete(client):
     assert client.delete(f"/api/reports/{rid}").status_code == 200
     assert client.get(f"/api/reports/{rid}").status_code == 404
     assert client.get("/privacy").status_code == 200 and client.get("/terms").status_code == 200
+
+
+def test_app_store_purchase_unlocks_the_report_apple_names(client, monkeypatch):
+    from app import apple
+    rid = client.post("/api/reports", json=BODY).json()["id"]
+    other = client.post("/api/reports", json=BODY).json()["id"]
+    token = wait(client, rid, "preview_status")["app_token"]
+    assert apple.rid_from_token(token.upper()) == rid
+    assert client.post("/api/apple/verify", json={"transaction_id": "2000000123456789"}).status_code == 503
+    tx = {"bundleId": apple.BUNDLE, "productId": apple.PRODUCT, "appAccountToken": token}
+    monkeypatch.setattr(apple, "_fetch", lambda tid: tx)
+    r = client.post("/api/apple/verify", json={"transaction_id": "2000000123456789"})
+    assert r.json() == {"paid": True, "id": rid}
+    assert wait(client, rid, "full_status")["paid"]
+    assert not client.get(f"/api/reports/{other}").json()["paid"]
+    for bad in ({**tx, "revocationDate": 1}, {**tx, "productId": "other"}, {**tx, "bundleId": "x.y"},
+                {**tx, "appAccountToken": None}):
+        monkeypatch.setattr(apple, "_fetch", lambda tid, bad=bad: bad)
+        assert client.post("/api/apple/verify", json={"transaction_id": "2000000123456780"}).status_code == 400
+    assert client.post("/api/apple/verify", json={"transaction_id": "../x"}).status_code == 400
