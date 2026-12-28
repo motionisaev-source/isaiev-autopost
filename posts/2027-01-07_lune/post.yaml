@@ -1,0 +1,19 @@
+case: LUNE
+publish_at: "2027-01-07 12:45"
+images: [01.jpg, 02.jpg, 03.jpg, 04.jpg, 05.jpg, 06.jpg, 07.jpg, 08.jpg, 09.jpg]
+instagram:
+  enabled: false   # board run, PC Chrome
+facebook:
+  enabled: false
+linkedin:
+  enabled: false   # board run, PC Chrome
+telegram:
+  enabled: false
+threads_vasyl:
+  enabled: false
+threads:
+  publish_at: "2027-01-07 12:45"
+  text: |
+    LUNE · VERDELIS · OSSA. Three jewellery houses, three different moods. Result: 3 campaigns, 9 frames ready for feed, site and print.
+
+    Send us one photo of your product and we'll make 1 frame for free. DM FRAME. → mela.team #AdCampaign

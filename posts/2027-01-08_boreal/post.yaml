@@ -1,0 +1,19 @@
+case: BOREAL
+publish_at: "2027-01-08 12:45"
+images: [01.jpg, 02.jpg, 03.jpg, 04.jpg, 05.jpg]
+instagram:
+  enabled: false   # board run, PC Chrome
+facebook:
+  enabled: false
+linkedin:
+  enabled: false   # board run, PC Chrome
+telegram:
+  enabled: false
+threads_vasyl:
+  enabled: false
+threads:
+  publish_at: "2027-01-08 12:45"
+  text: |
+    BOREAL. A red jacket that stands out in a white world. Result: 5 campaign frames for feed and outdoor.
+
+    Send us one photo of your product and we'll make 1 frame for free. DM FRAME. → mela.team #AdCampaign

@@ -1,0 +1,19 @@
+case: ORDO
+publish_at: "2027-01-11 12:45"
+images: [01.jpg, 02.jpg, 03.jpg, 04.jpg, 05.jpg, 06.jpg, 07.jpg, 08.jpg]
+instagram:
+  enabled: false   # board run, PC Chrome
+facebook:
+  enabled: false
+linkedin:
+  enabled: false   # board run, PC Chrome
+telegram:
+  enabled: false
+threads_vasyl:
+  enabled: false
+threads:
+  publish_at: "2027-01-11 12:45"
+  text: |
+    ORDO. Electric blue, perfect order. One suit in eight settings. Which frame is your favourite, 1, 2 or 3?
+
+    Send us one photo of your product and we'll make 1 frame for free. DM FRAME. → mela.team #FashionPhotography
