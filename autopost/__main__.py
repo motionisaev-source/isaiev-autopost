@@ -297,8 +297,11 @@ def cmd_ledger(posts_dir: pathlib.Path) -> int:
     return 0
 
 
+THREADS_WAKE_HOURS = 7.5  # longer than the gap between the 12:45 and 19:45 slots
+
+
 def cmd_next(posts_dir: pathlib.Path) -> int:
-    """Seconds until the next throttled (@isaiev_vasyl) post may go out; prints nothing if none waits
+    """Seconds until the next throttled (@isaiev_vasyl) or soon-due @isaiev_ai post; prints nothing if none waits
     or if the account's secret is still missing. Used by the drip workflow to run once an hour."""
     import datetime as dt
     posts, now = load_posts(posts_dir), now_utc()
@@ -312,6 +315,12 @@ def cmd_next(posts_dir: pathlib.Path) -> int:
         if last:
             ready = max(ready, last + dt.timedelta(minutes=gap))
         waits.append(int((ready - now).total_seconds()))
+    # @isaiev_ai: wake up on time for a post due in the next hours (GitHub's cron fires only every 4-7 h)
+    for p in posts:
+        if not p.draft and "threads" in p.networks() and not p.is_done("threads"):
+            left = (p.publish_at("threads") - now).total_seconds()
+            if 0 < left <= THREADS_WAKE_HOURS * 3600:
+                waits.append(int(left))
     if waits:
         print(max(min(waits), 0))
     return 0

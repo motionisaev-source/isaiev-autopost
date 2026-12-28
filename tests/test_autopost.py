@@ -206,6 +206,18 @@ def test_next_wait(tmp_path, capsys, monkeypatch):
     assert capsys.readouterr().out.strip() == ""
 
 
+def test_next_wakes_for_threads(tmp_path, capsys, monkeypatch):
+    _yaml(tmp_path / "a", 'threads:\n  publish_at: "2026-12-29 12:45"\n  text: "A"\nthreads_vasyl:\n  enabled: false\n')
+    monkeypatch.setattr(cli, "now_utc", lambda: dt.datetime(2026, 12, 29, 7, 45, tzinfo=dt.timezone.utc))
+    cli.cmd_next(tmp_path)
+    assert capsys.readouterr().out.strip() == str(4 * 3600)
+    # too far ahead, or already past (a failing post must not restart the workflow in a loop)
+    for hour in (0, 13):
+        monkeypatch.setattr(cli, "now_utc", lambda h=hour: dt.datetime(2026, 12, 29, h, 0, tzinfo=dt.timezone.utc))
+        cli.cmd_next(tmp_path)
+        assert capsys.readouterr().out.strip() == ""
+
+
 # ------------------------------------------------------------ duplicate gate
 from autopost import dedupe  # noqa: E402
 

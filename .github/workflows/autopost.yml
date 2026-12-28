@@ -90,13 +90,13 @@ jobs:
             exit 1
           fi
 
-      - name: Schedule next @isaiev_vasyl post (one per hour)
+      - name: Schedule the next Threads post
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           WAIT=$(python -m autopost next || true)
           if [ -n "$WAIT" ]; then
-            echo "next @isaiev_vasyl post in ${WAIT}s"
+            echo "next Threads post in ${WAIT}s"
             gh workflow run drip.yml --repo "$GITHUB_REPOSITORY" --ref main -f wait="$WAIT"
           fi
