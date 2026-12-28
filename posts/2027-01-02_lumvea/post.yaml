@@ -1,0 +1,19 @@
+case: LUMVEA
+publish_at: "2027-01-02 19:45"
+video: reel.mp4
+instagram:
+  enabled: false   # board run, PC Chrome
+facebook:
+  enabled: false
+linkedin:
+  enabled: false   # board run, PC Chrome
+telegram:
+  enabled: false
+threads_vasyl:
+  enabled: false
+threads:
+  publish_at: "2027-01-02 19:45"
+  text: |
+    One product, five worlds it should never be in: studio, Moon, spaceship, a whale's back, ice in the desert.
+
+    Send us one photo of your product and we'll make 1 frame for free. DM FRAME. → mela.team #Perfume

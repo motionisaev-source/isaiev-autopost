@@ -1,0 +1,19 @@
+case: VERTA
+publish_at: "2026-12-31 19:45"
+images: [01.jpg, 02.jpg, 03.jpg, 04.jpg, 05.jpg, 06.jpg, 07.jpg, 08.jpg]
+instagram:
+  enabled: false   # board run, PC Chrome
+facebook:
+  enabled: false
+linkedin:
+  enabled: false   # board run, PC Chrome
+telegram:
+  enabled: false
+threads_vasyl:
+  enabled: false
+threads:
+  publish_at: "2026-12-31 19:45"
+  text: |
+    VERTA. A bag that looks like travel. Result: 8 product frames.
+
+    Send us one photo of your product and we'll make 1 frame for free. DM FRAME. → mela.team #AdCampaign
