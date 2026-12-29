@@ -47,6 +47,10 @@ def _check(resp: requests.Response) -> dict:
     return body
 
 
+PUBLISH_TRIES = 4
+MEDIA_NOT_FOUND = "4279009"  # Threads error_subcode "Media Not Found"
+
+
 def _poll(fn: Callable[[], str], ok: tuple[str, ...], bad: tuple[str, ...], what: str) -> None:
     for _ in range(POLL_MAX):
         status = fn()
@@ -388,8 +392,16 @@ class Threads:
                 raise ApiError("threads video: still processing")
         else:
             _poll(lambda: self._status(cid), ("FINISHED",), ("ERROR", "EXPIRED"), "threads post")
-        body = _check(requests.post(f"{self.base}/{self._user()}/threads_publish",
-                                    data={"creation_id": cid, "access_token": self._token()}, timeout=TIMEOUT))
+        for attempt in range(PUBLISH_TRIES):
+            try:
+                body = _check(requests.post(f"{self.base}/{self._user()}/threads_publish",
+                                            data={"creation_id": cid, "access_token": self._token()}, timeout=TIMEOUT))
+                break
+            except ApiError as e:
+                # a container reported FINISHED can still be unknown to the publish endpoint for some seconds
+                if MEDIA_NOT_FOUND not in str(e) or attempt == PUBLISH_TRIES - 1:
+                    raise
+                time.sleep(POLL_EVERY * 3)
         result = {"id": body["id"]}
         try:
             info = _check(requests.get(f"{self.base}/{body['id']}", params={"fields": "permalink", "access_token": self._token()}, timeout=TIMEOUT))

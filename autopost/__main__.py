@@ -298,6 +298,7 @@ def cmd_ledger(posts_dir: pathlib.Path) -> int:
 
 
 THREADS_WAKE_HOURS = 7.5  # longer than the gap between the 12:45 and 19:45 slots
+RETRY_WAIT = 300
 
 
 def cmd_next(posts_dir: pathlib.Path) -> int:
@@ -321,6 +322,8 @@ def cmd_next(posts_dir: pathlib.Path) -> int:
             left = (p.publish_at("threads") - now).total_seconds()
             if 0 < left <= THREADS_WAKE_HOURS * 3600:
                 waits.append(int(left))
+            elif left <= 0 and p.net_state("threads").get("attempts"):
+                waits.append(RETRY_WAIT)  # failed a moment ago; ends after MAX_ATTEMPTS
     if waits:
         print(max(min(waits), 0))
     return 0

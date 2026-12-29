@@ -218,6 +218,34 @@ def test_next_wakes_for_threads(tmp_path, capsys, monkeypatch):
         assert capsys.readouterr().out.strip() == ""
 
 
+def test_next_retries_a_failed_threads_post(tmp_path, capsys, monkeypatch):
+    _yaml(tmp_path / "a", 'threads:\n  publish_at: "2026-12-29 12:45"\n  text: "A"\nthreads_vasyl:\n  enabled: false\n')
+    monkeypatch.setattr(cli, "now_utc", lambda: dt.datetime(2026, 12, 29, 13, 0, tzinfo=dt.timezone.utc))
+    for state, out in (({"attempts": 1}, "300"), ({"attempts": 3, "status": "failed"}, "")):
+        (tmp_path / "a" / "published.json").write_text(json.dumps({"threads": state}))
+        cli.cmd_next(tmp_path)
+        assert capsys.readouterr().out.strip() == out
+
+
+def test_threads_publish_waits_for_the_container(env, monkeypatch):
+    make_post(env / "posts", "w", "2020-01-01 10:00", {"instagram": None, "linkedin": None,
+              "threads": {"text": "Hello world, this is a test post"}, "threads_vasyl": {"enabled": False}}, imgs=0)
+    calls = []
+
+    def post(url, **k):
+        if url.endswith("threads_publish"):
+            calls.append(url)
+            if len(calls) == 1:
+                return Resp({"error": {"code": 24, "error_subcode": 4279009}}, status=400)
+        return Resp({"id": "x"})
+    monkeypatch.setattr(networks.time, "sleep", lambda s: None)
+    monkeypatch.setattr(networks.requests, "post", post)
+    monkeypatch.setattr(networks.requests, "get", lambda url, params=None, timeout=None: Resp({"data": [], "status": "FINISHED"}))
+    cli.cmd_run(env / "posts", dry=False)
+    st = json.loads((env / "posts" / "w" / "published.json").read_text())
+    assert st["threads"]["status"] == "published" and len(calls) == 2
+
+
 # ------------------------------------------------------------ duplicate gate
 from autopost import dedupe  # noqa: E402
 
