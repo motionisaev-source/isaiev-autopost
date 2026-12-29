@@ -1,6 +1,9 @@
 {
   "threads": {
     "attempts": 1,
-    "last_error": "ApiError: HTTP 400: {'error': {'message': 'The requested resource does not exist', 'code': 24, 'type': 'OAuthException', 'error_subcode': 4279009, 'is_transient': False, 'error_user_msg': 'The media with id 18123286511114748 cannot be found.', 'error_user_title': 'Media Not Found', 'fbtrace_id': 'Arec1Mp9IIMkGAA44z5sAMY'}}"
+    "status": "published",
+    "at": "2026-12-29T19:07:48+00:00",
+    "id": "18094163231275429",
+    "url": "https://www.threads.com/@isaiev_ai/post/DhiyqVgI0tb"
   }
 }
